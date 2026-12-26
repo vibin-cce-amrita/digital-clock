@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Clock</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          #0d0d0d 0px,
+          #0d0d0d 14px,
+          #111111 14px,
+          #111111 28px
+        );
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      gap: 0.75rem;
+    }
+
+    #date {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      color: #fbe122;
+      text-transform: uppercase;
+    }
+
+    #clock-wrapper {
+      display: flex;
+      align-items: baseline;
+    }
+
+    #clock {
+      font-size: clamp(3.5rem, 14vw, 9rem);
+      font-weight: 200;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: #f5f5f5;
+      line-height: 1;
+      text-shadow:
+        0 0 20px rgba(218, 41, 28, 0.55),
+        0 0 60px rgba(218, 41, 28, 0.25);
+    }
+
+    #period {
+      font-size: clamp(1rem, 3vw, 1.75rem);
+      font-weight: 700;
+      color: #da291c;
+      margin-left: 0.75rem;
+      letter-spacing: 0.15em;
+      text-shadow: 0 0 16px rgba(218, 41, 28, 0.6);
+    }
+
+    #crown {
+      width: 64px;
+      height: auto;
+      margin-bottom: 0.5rem;
+      filter: drop-shadow(0 0 14px rgba(251, 225, 34, 0.35));
+    }
+
+
+    #seconds {
+      font-weight: 200;
+      color: #555555;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 2rem;
+    }
+
+    button {
+      padding: 0.5rem 1.5rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      border: 1px solid #da291c;
+      border-radius: 2px;
+      background: transparent;
+      color: #f5f5f5;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #da291c;
+      border-color: #da291c;
+      color: #ffffff;
+    }
+
+    .accent-bar {
+      width: 64px;
+      height: 5px;
+      background: linear-gradient(90deg, #da291c 0%, #fbe122 100%);
+      margin-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="accent-bar"></div>
+  <svg id="crown" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M6 40 L6 18 L16 28 L24 10 L32 24 L40 10 L48 28 L58 18 L58 40 Z"
+          fill="#fbe122" stroke="#da291c" stroke-width="1.5"/>
+    <rect x="6" y="40" width="52" height="5" rx="1.5" fill="#da291c"/>
+    <circle cx="16" cy="14" r="2.5" fill="#da291c"/>
+    <circle cx="32" cy="7" r="2.5" fill="#da291c"/>
+    <circle cx="48" cy="14" r="2.5" fill="#da291c"/>
+  </svg>
+  <div id="date"></div>
+  <div id="clock-wrapper">
+    <div id="clock"></div>
+    <span id="period"></span>
+  </div>
+  <div class="controls">
+    <button id="toggle-format">12-hour</button>
+    <button id="toggle-seconds">Hide seconds</button>
+  </div>
+
+  <script>
+    const dateEl = document.getElementById('date');
+    const clockEl = document.getElementById('clock');
+    const periodEl = document.getElementById('period');
+    const toggleFormatBtn = document.getElementById('toggle-format');
+    const toggleSecondsBtn = document.getElementById('toggle-seconds');
+
+    let is12Hour = true;
+    let showSeconds = true;
+
+    function pad(n) {
+      return n.toString().padStart(2, '0');
+    }
+
+    function update() {
+      const now = new Date();
+
+      const options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      };
+      dateEl.textContent = now.toLocaleDateString(undefined, options);
+
+      let hours = now.getHours();
+      const minutes = pad(now.getMinutes());
+      const seconds = pad(now.getSeconds());
+
+      let period = '';
+      if (is12Hour) {
+        period = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+      }
+
+      clockEl.innerHTML = showSeconds
+        ? `${pad(hours)}:${minutes}<span id="seconds">:${seconds}</span>`
+        : `${pad(hours)}:${minutes}`;
+      periodEl.textContent = period;
+    }
+
+    toggleFormatBtn.addEventListener('click', () => {
+      is12Hour = !is12Hour;
+      toggleFormatBtn.textContent = is12Hour ? '12-hour' : '24-hour';
+      update();
+    });
+
+    toggleSecondsBtn.addEventListener('click', () => {
+      showSeconds = !showSeconds;
+      toggleSecondsBtn.textContent = showSeconds ? 'Hide seconds' : 'Show seconds';
+      update();
+    });
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
